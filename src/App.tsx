@@ -1,4 +1,4 @@
-import { useState, useEffect, useCallback } from "react";
+import { useState, useCallback } from "react";
 import "./index.css";
 import { EmailEditor } from "@/components/EmailEditor";
 import { EmailPreview } from "@/components/EmailPreview";
@@ -26,22 +26,26 @@ import {
 } from "lucide-react";
 
 function App() {
-  const [email, setEmail] = useState<EmailData>({
-    id: `email_${Date.now()}`,
-    subject: "",
-    to: [],
-    cc: [],
-    bcc: [],
-    body: "",
-    html: "",
-    timestamp: Date.now(),
-  });
-
   const { drafts, currentDraft, saveDraft, loadDraft, deleteDraft, clearAll } =
     useDraft();
 
+  const [email, setEmail] = useState<EmailData>(() => {
+    if (currentDraft) {
+      return currentDraft;
+    }
+    return {
+      id: `email_${Date.now()}`,
+      subject: "",
+      to: [],
+      cc: [],
+      bcc: [],
+      body: "",
+      html: "",
+      timestamp: Date.now(),
+    };
+  });
+
   const {
-    current: emailHistory,
     push: pushHistory,
     undo,
     redo,
@@ -54,20 +58,6 @@ function App() {
     "idle" | "sending" | "success" | "error"
   >("idle");
   const [showAlert, setShowAlert] = useState(false);
-
-  // Initialize with current draft if available
-  useEffect(() => {
-    if (currentDraft && !email.subject && email.to.length === 0) {
-      setEmail(currentDraft);
-    }
-  }, []);
-
-  // Update email from history
-  useEffect(() => {
-    if (emailHistory !== email) {
-      setEmail(emailHistory);
-    }
-  }, [emailHistory]);
 
   const handleEmailChange = useCallback(
     (newEmail: EmailData) => {

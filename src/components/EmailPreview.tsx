@@ -52,7 +52,7 @@ export function EmailPreview({ email }: EmailPreviewProps) {
         </div>
 
         {/* Tab Selection */}
-        <Tabs value={activeTab} onValueChange={(v) => setActiveTab(v as any)}>
+        <Tabs value={activeTab} onValueChange={(v) => setActiveTab(v as "preview" | "html")}>
           <TabsList className="w-full">
             <TabsTrigger value="preview" className="flex-1">
               Preview

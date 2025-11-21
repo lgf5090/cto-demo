@@ -1,34 +1,35 @@
-import { useState, useCallback, useEffect } from "react";
+import { useState, useCallback } from "react";
 import type { EmailData } from "@/types/email";
 
 const DRAFTS_STORAGE_KEY = "email_drafts";
 const CURRENT_DRAFT_KEY = "current_draft";
 
 export function useDraft() {
-  const [drafts, setDrafts] = useState<EmailData[]>([]);
-  const [currentDraft, setCurrentDraft] = useState<EmailData | null>(null);
-
-  // Load drafts from localStorage
-  useEffect(() => {
+  const [drafts, setDrafts] = useState<EmailData[]>(() => {
     const savedDrafts = localStorage.getItem(DRAFTS_STORAGE_KEY);
-    const savedCurrent = localStorage.getItem(CURRENT_DRAFT_KEY);
-
     if (savedDrafts) {
       try {
-        setDrafts(JSON.parse(savedDrafts));
+        return JSON.parse(savedDrafts);
       } catch (e) {
         console.error("Failed to load drafts:", e);
+        return [];
       }
     }
+    return [];
+  });
 
+  const [currentDraft, setCurrentDraft] = useState<EmailData | null>(() => {
+    const savedCurrent = localStorage.getItem(CURRENT_DRAFT_KEY);
     if (savedCurrent) {
       try {
-        setCurrentDraft(JSON.parse(savedCurrent));
+        return JSON.parse(savedCurrent);
       } catch (e) {
         console.error("Failed to load current draft:", e);
+        return null;
       }
     }
-  }, []);
+    return null;
+  });
 
   const saveDraft = useCallback((email: EmailData) => {
     const draftToSave = {
